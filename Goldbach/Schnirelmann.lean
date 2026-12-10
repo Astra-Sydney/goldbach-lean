@@ -330,7 +330,7 @@ private theorem schnirelmann_weighted_bound_le {A B : Nat → Prop} {pB qB : Nat
         have h1 : (qB - pB) * (countSet A (N - 1) + 1) =
             (qB - pB) * countSet A (N - 1) + (qB - pB) := Nat.mul_succ _ _
         have h2 : pB * N = pB * (N - 1) + pB := by
-          have h := Nat.mul_succ pB (N - 1)
+          have h : pB * (N - 1 + 1) = pB * (N - 1) + pB := Nat.mul_succ pB (N - 1)
           rw [← hpred] at h
           exact h
         have h3 : qB * (countSet (Sumset A B) (N - 1) + 1) =

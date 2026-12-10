@@ -370,7 +370,7 @@ theorem powModAux_eq (a e m fuel : Nat) (h : e < 2 ^ fuel) :
         have he_eq : e / 2 + e / 2 = e := by omega
         rw [hsq, he_eq]
       · rw [if_neg heven]
-        have he_eq : e / 2 + e / 2 + 1 = e := by omega
+        have he_eq : (e / 2 + e / 2).succ = e := by omega
         rw [hsq, ← Nat.mul_mod, ← Nat.pow_succ, he_eq]
 
 theorem powMod_eq {a e m : Nat} (h : e < 2 ^ 128) : powMod a e m = a ^ e % m :=
