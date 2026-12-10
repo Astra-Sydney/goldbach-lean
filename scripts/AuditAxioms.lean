@@ -35,7 +35,16 @@ Verifies that every headline theorem depends only on Lean's standard core axioms
 #print axioms Goldbach.sumset_univ_of_density_sum_ge_one
 #print axioms Goldbach.schnirelmann_density_ineq
 #print axioms Goldbach.schnirelmann_basis_theorem
+#print axioms Goldbach.goldbach_of_twoPrimeSet_basis
 #print axioms Goldbach.schnirelmann_goldbach_bridge
+#print axioms Goldbach.mann_finite
+#print axioms Goldbach.mann_density_ineq
+#print axioms Goldbach.mann_density_same_denom
+#print axioms Goldbach.mann_iterSumset_density
+#print axioms Goldbach.all_mem_of_density_one
+#print axioms Goldbach.mann_basis_theorem
+#print axioms Goldbach.mann_goldbach_bridge
+#print axioms Goldbach.mann_goldbach_bridge_unit
 #print axioms Goldbach.prime_dvd_mul
 #print axioms Goldbach.pigeonhole
 #print axioms Goldbach.lucas_primality

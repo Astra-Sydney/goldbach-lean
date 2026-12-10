@@ -619,14 +619,12 @@ private theorem decompose_iter_twoPrimeSet :
     · rw [sumList_append]; omega
 
 /--
-The Goldbach–Schnirelmann Bridge Theorem (1930):
-if `TwoPrimeSet = {0, 1} ∪ P ∪ (P + P)` has positive Schnirelmann density `p / q > 0`,
-then every integer `n ≥ 2` is a sum of at most `4 * q + 1` prime numbers.
+Any additive basis order `h` for `TwoPrimeSet = {0, 1} ∪ P ∪ (P + P)` implies that
+every integer `n ≥ 2` is a sum of at most `2 * h + 1` prime numbers.
 -/
-theorem schnirelmann_goldbach_bridge {p q : Nat}
-    (hp : 1 ≤ p) (hdens : HasSchnirelmannDensity TwoPrimeSet p q) :
-    ∀ n, 2 ≤ n → IsSumOfAtMostPrimes (4 * q + 1) n := by
-  have hbasis := schnirelmann_basis_theorem twoPrimeSet_zero hp hdens
+theorem goldbach_of_twoPrimeSet_basis {h : Nat}
+    (hbasis : ∀ n, IterSumset h TwoPrimeSet n) :
+    ∀ n, 2 ≤ n → IsSumOfAtMostPrimes (2 * h + 1) n := by
   intro n hn
   by_cases hn2 : n = 2
   · exact ⟨[2], by simp only [List.length_cons, List.length_nil]; omega, ⟨isPrime_two, trivial⟩,
@@ -634,11 +632,24 @@ theorem schnirelmann_goldbach_bridge {p q : Nat}
   · by_cases hn3 : n = 3
     · exact ⟨[3], by simp only [List.length_cons, List.length_nil]; omega, ⟨isPrime_three, trivial⟩,
         by simp only [sumList]; omega⟩
-    · rcases decompose_iter_twoPrimeSet (2 * q) (n - 2) (hbasis (n - 2)) with
+    · rcases decompose_iter_twoPrimeSet h (n - 2) (hbasis (n - 2)) with
         ⟨ones, ps, hlen, hprime, hsum⟩
       rcases sum_of_twos_and_three (ones + 2) (by omega) with ⟨qs, hqlen, hqprime, hqsum⟩
       refine ⟨qs ++ ps, ?_, allPrime_append hqprime hprime, ?_⟩
       · simp only [List.length_append]; omega
       · rw [sumList_append]; omega
+
+/--
+The Goldbach–Schnirelmann Bridge Theorem (1930):
+if `TwoPrimeSet = {0, 1} ∪ P ∪ (P + P)` has positive Schnirelmann density `p / q > 0`,
+then every integer `n ≥ 2` is a sum of at most `4 * q + 1` prime numbers.
+-/
+theorem schnirelmann_goldbach_bridge {p q : Nat}
+    (hp : 1 ≤ p) (hdens : HasSchnirelmannDensity TwoPrimeSet p q) :
+    ∀ n, 2 ≤ n → IsSumOfAtMostPrimes (4 * q + 1) n := by
+  have h := goldbach_of_twoPrimeSet_basis (schnirelmann_basis_theorem twoPrimeSet_zero hp hdens)
+  have h4q : 2 * (2 * q) + 1 = 4 * q + 1 := by omega
+  rw [h4q] at h
+  exact h
 
 end Goldbach

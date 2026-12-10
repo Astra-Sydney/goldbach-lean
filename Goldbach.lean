@@ -6,6 +6,7 @@ import Goldbach.Certificate
 import Goldbach.Counting
 import Goldbach.PrimeLadder
 import Goldbach.Schnirelmann
+import Goldbach.Mann
 import Goldbach.Pratt
 import Goldbach.WitnessData
 import Goldbach.LadderData
