@@ -16,6 +16,8 @@ our `6k ± 1` wheel primality checker inside Lean 4's trusted kernel) to prove:
 
 namespace Goldbach
 
+set_option maxRecDepth 4096
+
 private theorem weak_base : WeakGoldbachUpTo (3 + 4000) :=
   weakGoldbachUpTo_mono weak_goldbach_up_to_4003 (by decide)
 
