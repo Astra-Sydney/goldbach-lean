@@ -327,7 +327,7 @@ private theorem dyson_A_ge_below_a0 {A B : Nat → Prop} {n p q a0 : Nat}
       · have h := hdens z (by omega) (by omega)
         rw [hBz, Nat.add_zero] at h
         exact h
-      · rcases exists_mem_of_countSet_pos z (by omega) with ⟨c, hc1, hcz, hBc⟩
+      · rcases exists_mem_of_countSet_pos (A := B) z (by omega) with ⟨c, hc1, hcz, hBc⟩
         have hmc := dyson_shift_lower_bound hA0 ha0_le hmin hBc hc1 hcz (by omega) (by omega)
         have ih1 := dyson_A_ge_below_a0 hA0 hpq ha0_le hdens hmin bound (z - c) (by omega) (by omega)
         have ih2 := dyson_A_ge_below_a0 hA0 hpq ha0_le hdens hmin bound (c - 1) (by omega) (by omega)
@@ -637,7 +637,7 @@ theorem mann_basis_theorem {A : Nat → Prop} {p q : Nat}
   have hk_pos : 1 ≤ (q + p - 1) / p := by
     by_cases hk0 : (q + p - 1) / p = 0
     · rw [hk0, Nat.zero_mul] at hkp_ge; omega
-    · omega
+    · exact Nat.pos_of_ne_zero hk0
   have hd := mann_iterSumset_density hA0 hA ((q + p - 1) / p) hk_pos
   rw [Nat.min_eq_left hkp_ge] at hd
   exact all_mem_of_density_one (iterSumset_zero hA0 _) hd
