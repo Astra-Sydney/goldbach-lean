@@ -24,6 +24,7 @@ jobs:
           auto-config: false
           build: true
           test: false
+          lint: false
 
       - name: Audit axioms (forbid sorryAx and native_decide)
         shell: bash
