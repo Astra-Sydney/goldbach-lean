@@ -131,12 +131,12 @@ theorem pigeonhole :
     · rcases hex with ⟨i, hilt, heq⟩
       exact ⟨i, k + 1, hilt, by omega, heq⟩
     · let g : Nat → Nat := fun i => if f i < f (k + 1) then f i else f i - 1
-      have hg : ∀ i, i < k + 1 → g i < k + 1 := by
+      have hg : ∀ i, i < k + 1 → g i < k := by
         intro i hi
-        have hfi : f i < k + 1 + 1 := hf i (by omega)
+        have hfi : f i < k + 1 := hf i (by omega)
         have hne : f i ≠ f (k + 1) := fun h => hex ⟨i, hi, h⟩
-        have hfk : f (k + 1) < k + 1 + 1 := hf (k + 1) (by omega)
-        show (if f i < f (k + 1) then f i else f i - 1) < k + 1
+        have hfk : f (k + 1) < k + 1 := hf (k + 1) (by omega)
+        show (if f i < f (k + 1) then f i else f i - 1) < k
         by_cases hlt : f i < f (k + 1)
         · rw [if_pos hlt]; omega
         · rw [if_neg hlt]; omega
@@ -231,7 +231,7 @@ theorem lucas_primality {n a : Nat} (hn : 2 ≤ n)
           have := hq_prime.1
           omega
         have hmul_eq : q * (d * t) = n - 1 := by
-          rw [hm, ht, ← Nat.mul_assoc, Nat.mul_comm d q, Nat.mul_assoc]
+          rw [hm, ht, ← Nat.mul_assoc, Nat.mul_comm q d, Nat.mul_assoc]
         have hdiv_mod : q * ((n - 1) / q) + (n - 1) % q = n - 1 := Nat.div_add_mod (n - 1) q
         have hrem0 : (n - 1) % q = 0 := Nat.dvd_iff_mod_eq_zero.mp hq_dvd
         rw [hrem0, Nat.add_zero] at hdiv_mod
@@ -255,7 +255,8 @@ theorem lucas_primality {n a : Nat} (hn : 2 ≤ n)
   have hinj : ∀ i j, i < j → j < n - 1 → a ^ i % n ≠ a ^ j % n := by
     intro i j hij hj heq
     have h1 : a ^ (i + (n - 1 - i)) % n = a ^ (j + (n - 1 - i)) % n := by
-      rw [Nat.pow_add, Nat.pow_add, Nat.mul_mod, Nat.mul_mod, heq]
+      rw [Nat.pow_add, Nat.pow_add]
+      rw [Nat.mul_mod (a ^ i) (a ^ (n - 1 - i)) n, Nat.mul_mod (a ^ j) (a ^ (n - 1 - i)) n, heq]
     have hL : i + (n - 1 - i) = n - 1 := by omega
     have hR : j + (n - 1 - i) = (n - 1) + (j - i) := by omega
     rw [hL, hR, hfermat, Nat.pow_add, Nat.mul_mod, hfermat, Nat.one_mul, Nat.mod_mod] at h1
@@ -310,12 +311,14 @@ theorem lucas_primality {n a : Nat} (hn : 2 ≤ n)
     rcases pigeonhole (n - 2) h hrange with ⟨i, j, hij, hj, hheq⟩
     have hi' : i < n - 1 := by omega
     have hj' : j < n - 1 := by omega
-    have hfi_ne0 : f i ≠ 0 := fun h0 => hnot_dvd m hm2 hmn i hi' (by rw [h0]; exact ⟨0, rfl⟩)
-    have hfj_ne0 : f j ≠ 0 := fun h0 => hnot_dvd m hm2 hmn j hj' (by rw [h0]; exact ⟨0, rfl⟩)
+    have hfi_ne0 : f i ≠ 0 := fun h0 =>
+      hnot_dvd m hm2 hmn i hi' (by show m ∣ f i; rw [h0]; exact ⟨0, rfl⟩)
+    have hfj_ne0 : f j ≠ 0 := fun h0 =>
+      hnot_dvd m hm2 hmn j hj' (by show m ∣ f j; rw [h0]; exact ⟨0, rfl⟩)
     have hfi_nem : f i ≠ m := fun hm_eq =>
-      hnot_dvd m hm2 hmn i hi' (by rw [hm_eq]; exact ⟨1, (Nat.mul_one m).symm⟩)
+      hnot_dvd m hm2 hmn i hi' (by show m ∣ f i; rw [hm_eq]; exact ⟨1, (Nat.mul_one m).symm⟩)
     have hfj_nem : f j ≠ m := fun hm_eq =>
-      hnot_dvd m hm2 hmn j hj' (by rw [hm_eq]; exact ⟨1, (Nat.mul_one m).symm⟩)
+      hnot_dvd m hm2 hmn j hj' (by show m ∣ f j; rw [hm_eq]; exact ⟨1, (Nat.mul_one m).symm⟩)
     change (if f i < m then f i - 1 else f i - 2) =
            (if f j < m then f j - 1 else f j - 2) at hheq
     have hfeq : f i = f j := by
@@ -355,7 +358,6 @@ theorem powModAux_eq (a e m fuel : Nat) (h : e < 2 ^ fuel) :
     by_cases he0 : e = 0
     · rw [if_pos he0, he0, Nat.pow_zero]
     · rw [if_neg he0]
-      dsimp only
       have hhalf_lt : e / 2 < 2 ^ fuel := by
         rw [Nat.pow_succ] at h
         omega

@@ -23,23 +23,25 @@ namespace Goldbach
 
 /-! ## Counting Functions on Arbitrary Subsets of `Nat` -/
 
+section
+open Classical
+
 /-- Exact count `A(n) = |A ∩ {1, ..., n}|` for an arbitrary predicate `A : Nat → Prop`. -/
-open Classical in
 noncomputable def countSet (A : Nat → Prop) : Nat → Nat
   | 0 => 0
   | n + 1 => countSet A n + if A (n + 1) then 1 else 0
 
 /-- Exact count `|A ∩ {a + 1, ..., a + d}|`. -/
-open Classical in
 noncomputable def countRange (A : Nat → Prop) (a : Nat) : Nat → Nat
   | 0 => 0
   | d + 1 => countRange A a d + if A (a + d + 1) then 1 else 0
 
 /-- Reverse-indexed count `|{i ∈ {1, ..., k} | A (hi - i)}|`. -/
-open Classical in
 noncomputable def countRev (A : Nat → Prop) (hi : Nat) : Nat → Nat
   | 0 => 0
   | k + 1 => countRev A hi k + if A (hi - (k + 1)) then 1 else 0
+
+end
 
 theorem countSet_zero (A : Nat → Prop) : countSet A 0 = 0 := rfl
 
@@ -129,7 +131,6 @@ private theorem countRev_succ_top_of_mem {B : Nat → Prop} {hi : Nat} (h : B hi
     by_cases hlast : B (hi - (k + 1))
     · have hlast' : B (hi + 1 - (k + 2)) := by rw [heq]; exact hlast
       rw [countRev_succ_of_mem hlast', countRev_succ_of_mem hlast, ih]
-      omega
     · have hlast' : ¬ B (hi + 1 - (k + 2)) := by rw [heq]; exact hlast
       rw [countRev_succ_of_not_mem hlast', countRev_succ_of_not_mem hlast, ih]
 
@@ -239,10 +240,14 @@ theorem schnirelmann_half_density {A B : Nat → Prop} {n : Nat}
       have hpred : n = (n - 1) + 1 := by omega
       have hA_eq : countSet A n = countSet A (n - 1) := by
         have hnotA' : ¬ A ((n - 1) + 1) := by rw [← hpred]; exact hnotA
-        rw [hpred, countSet_succ_of_not_mem hnotA']
+        have h := countSet_succ_of_not_mem hnotA'
+        rw [← hpred] at h
+        exact h
       have hB_eq : countSet B n = countSet B (n - 1) := by
         have hnotB' : ¬ B ((n - 1) + 1) := by rw [← hpred]; exact hnotB
-        rw [hpred, countSet_succ_of_not_mem hnotB']
+        have h := countSet_succ_of_not_mem hnotB'
+        rw [← hpred] at h
+        exact h
       have hrev : countSet B (n - 1) = countRev B n (n - 1) := by
         have := countSet_eq_countRev B (n - 1)
         rw [← hpred] at this
@@ -313,15 +318,21 @@ private theorem schnirelmann_weighted_bound_le {A B : Nat → Prop} {pB qB : Nat
         have hAN' : A ((N - 1) + 1) := by rw [← hpred]; exact hAN
         have hCN' : Sumset A B ((N - 1) + 1) := by rw [← hpred]; exact hCN
         have hA_step : countSet A N = countSet A (N - 1) + 1 := by
-          rw [hpred, countSet_succ_of_mem hAN']
+          have h := countSet_succ_of_mem hAN'
+          rw [← hpred] at h
+          exact h
         have hC_step : countSet (Sumset A B) N = countSet (Sumset A B) (N - 1) + 1 := by
-          rw [hpred, countSet_succ_of_mem hCN']
+          have h := countSet_succ_of_mem hCN'
+          rw [← hpred] at h
+          exact h
         have ih := schnirelmann_weighted_bound_le hA0 hB0 hpqB hB bound (N - 1) (by omega)
         rw [hA_step, hC_step]
         have h1 : (qB - pB) * (countSet A (N - 1) + 1) =
             (qB - pB) * countSet A (N - 1) + (qB - pB) := Nat.mul_succ _ _
         have h2 : pB * N = pB * (N - 1) + pB := by
-          rw [hpred, Nat.mul_succ]
+          have h := Nat.mul_succ pB (N - 1)
+          rw [← hpred] at h
+          exact h
         have h3 : qB * (countSet (Sumset A B) (N - 1) + 1) =
             qB * countSet (Sumset A B) (N - 1) + qB := Nat.mul_succ _ _
         omega
@@ -407,7 +418,9 @@ theorem schnirelmann_density_ineq {A B : Nat → Prop} {pA qA pB qB : Nat}
 
 theorem pow_pos_of_pos {a : Nat} (ha : 0 < a) (k : Nat) : 0 < a ^ k := by
   induction k with
-  | zero => decide
+  | zero =>
+    rw [Nat.pow_zero]
+    omega
   | succ k ih =>
     rw [Nat.pow_succ]
     have h1 : 1 * 1 ≤ a ^ k * a := Nat.mul_le_mul ih ha
@@ -459,9 +472,9 @@ theorem iterSumset_density {A : Nat → Prop} {p q : Nat}
     have hsub : q ^ (k + 1) - (q ^ (k + 1) - (q - p) ^ (k + 1)) = (q - p) ^ (k + 1) := by omega
     rw [hsub] at hstep
     have hq_pow : q * q ^ (k + 1) = q ^ (k + 2) := by
-      rw [Nat.pow_succ, Nat.mul_comm]
+      rw [Nat.pow_succ q (k + 1), Nat.mul_comm]
     have hr_pow : (q - p) * (q - p) ^ (k + 1) = (q - p) ^ (k + 2) := by
-      rw [Nat.pow_succ, Nat.mul_comm]
+      rw [Nat.pow_succ (q - p) (k + 1), Nat.mul_comm]
     rw [hq_pow, hr_pow] at hstep
     exact hstep
 
@@ -469,24 +482,26 @@ theorem iterSumset_density {A : Nat → Prop} {p q : Nat}
 theorem bernoulli_nat (k a : Nat) : a ^ (k + 1) + (k + 1) * a ^ k ≤ (a + 1) ^ (k + 1) := by
   induction k with
   | zero =>
-    rw [Nat.pow_succ, Nat.pow_zero, Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.one_mul, Nat.mul_one]
-    exact Nat.le_refl (a + 1)
+    simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.mul_one]
+    omega
   | succ k ih =>
     have hmul : (a ^ (k + 1) + (k + 1) * a ^ k) * (a + 1) ≤ (a + 1) ^ (k + 1) * (a + 1) :=
       Nat.mul_le_mul ih (Nat.le_refl (a + 1))
-    rw [← Nat.pow_succ] at hmul
     rw [Nat.add_mul, Nat.mul_succ, Nat.mul_succ] at hmul
-    have hpow1 : a ^ (k + 1) * a = a ^ (k + 2) := (Nat.pow_succ a (k + 1)).symm
-    have hpow2 : (k + 1) * a ^ k * a = (k + 1) * a ^ (k + 1) := by
+    have hpow_r : (a + 1) ^ (k + 1 + 1) = (a + 1) ^ (k + 1) * (a + 1) :=
+      Nat.pow_succ (a + 1) (k + 1)
+    have hpow_a : a ^ (k + 1 + 1) = a ^ (k + 1) * a := Nat.pow_succ a (k + 1)
+    have hpow_m : (k + 1) * a ^ k * a = (k + 1) * a ^ (k + 1) := by
       rw [Nat.mul_assoc, ← Nat.pow_succ]
-    rw [hpow1, hpow2] at hmul
-    have hadd : a ^ (k + 1) + (k + 1) * a ^ (k + 1) = (k + 2) * a ^ (k + 1) := by
-      have h1 : 1 * a ^ (k + 1) + (k + 1) * a ^ (k + 1) = (1 + (k + 1)) * a ^ (k + 1) :=
-        (Nat.add_mul 1 (k + 1) (a ^ (k + 1))).symm
+    have hadd : a ^ (k + 1) + (k + 1) * a ^ (k + 1) = (k + 1 + 1) * a ^ (k + 1) := by
+      have h1 : (1 + (k + 1)) * a ^ (k + 1) = 1 * a ^ (k + 1) + (k + 1) * a ^ (k + 1) :=
+        Nat.add_mul 1 (k + 1) (a ^ (k + 1))
       rw [Nat.one_mul] at h1
-      have h2 : 1 + (k + 1) = k + 2 := by omega
+      have h2 : 1 + (k + 1) = k + 1 + 1 := by omega
       rw [h2] at h1
-      exact h1
+      exact h1.symm
+    rw [hpow_r, hpow_a, ← hadd]
+    rw [hpow_m] at hmul
     omega
 
 /-- For `1 ≤ p ≤ q`, after `q` foldings we reach density `≥ 1 / 2`: `2 * (q - p)^q ≤ q^q`. -/
@@ -504,6 +519,7 @@ theorem two_mul_sub_pow_le {p q : Nat} (hp : 1 ≤ p) (hpq : p ≤ q) :
     rw [Nat.pow_succ, Nat.mul_comm]
     exact Nat.mul_le_mul (by omega) (Nat.le_refl (r ^ k))
   rw [← hqk] at hbern hmono hself
+  change 2 * r ^ q ≤ q ^ q
   omega
 
 /--
@@ -594,7 +610,7 @@ private theorem decompose_iter_twoPrimeSet :
         2 * ones + ps.length ≤ 2 * h ∧ AllPrime ps ∧ ones + sumList ps = n
   | 0, n, hn => by
     have hn0 : n = 0 := hn
-    exact ⟨0, [], by omega, trivial, by simp only [sumList]; omega⟩
+    exact ⟨0, [], by simp only [List.length_nil]; omega, trivial, by simp only [sumList]; omega⟩
   | h + 1, n, ⟨a, b, ha, hb, hab⟩ => by
     rcases decompose_twoPrimeSet ha with ⟨o1, ps1, hlen1, hp1, hs1⟩
     rcases decompose_iter_twoPrimeSet h b hb with ⟨o2, ps2, hlen2, hp2, hs2⟩
