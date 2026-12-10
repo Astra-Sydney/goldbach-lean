@@ -1,0 +1,10 @@
+name = "goldbach_lean"
+version = "0.1.0"
+defaultTargets = ["Goldbach", "goldbach_check"]
+
+[[lean_lib]]
+name = "Goldbach"
+
+[[lean_exe]]
+name = "goldbach_check"
+root = "Main"

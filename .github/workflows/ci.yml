@@ -1,0 +1,70 @@
+name: Lean 4 Formal Verification CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, Kernel Verify & Audit Axioms
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 library and executable
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          test: false
+
+      - name: Audit axioms (forbid sorryAx and native_decide)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUTPUT="$(lake env lean scripts/AuditAxioms.lean 2>&1)"
+          echo "$OUTPUT"
+
+          {
+            echo "### Lean 4 Axiom Audit"
+            echo '```text'
+            echo "$OUTPUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if echo "$OUTPUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+            echo "::error::Forbidden axiom detected in theorem dependencies!"
+            exit 1
+          fi
+
+      - name: Check source for sorry / admit / native_decide / custom axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_no_shortcuts.py
+
+      - name: Run verified CLI smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          CLI_OUT="$(lake exe goldbach_check 4 50000)"
+          echo "$CLI_OUT"
+          {
+            echo "### Verified CLI Smoke Test"
+            echo '```text'
+            echo "$CLI_OUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify Python witness generator self-check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/generate_witnesses.py --mode records --end 2000
